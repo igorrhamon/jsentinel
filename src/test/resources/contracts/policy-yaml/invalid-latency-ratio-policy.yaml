@@ -1,0 +1,28 @@
+apiVersion: sentinel.io/v1
+kind: SentinelPolicy
+metadata:
+  id: checkout-latency-policy
+  version: "1.0.0"
+  createdAt: "2026-04-18T00:00:00Z"
+
+services:
+  - name: checkout-api
+    aggregation:
+      strategy: worst-case
+    slis:
+      - id: latency
+        type: latency
+        evaluationMethod: ratio
+        metricSource:
+          sourceId: prometheus-local
+          query: "latency"
+          expectedUnit: milliseconds
+          expectedResolutionSeconds: 60
+        slo:
+          targetValue: 500
+          severity: warning
+          window:
+            type: rolling
+            size: 30m
+            alignment: policy_aligned
+            maxAllowedLateness: 2m

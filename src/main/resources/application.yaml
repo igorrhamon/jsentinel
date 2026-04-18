@@ -1,0 +1,23 @@
+sentinel:
+  policies:
+    directory: config/policies
+    reload-watch: true
+  evaluation:
+    default-interval: 60s
+    cycle-timeout: 30s
+  metric-sources: {}
+
+quarkus:
+  scheduler:
+    enabled: true
+  micrometer:
+    export:
+      prometheus:
+        enabled: true
+  smallrye-health:
+    root-path: /q/health
+  smallrye-openapi:
+    path: /openapi
+  swagger-ui:
+    always-include: true
+    path: /q/swagger-ui

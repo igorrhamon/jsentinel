@@ -1,0 +1,23 @@
+# Git
+.git/
+
+# Build outputs
+target/
+build/
+out/
+
+# Maven wrapper cache (optional)
+.mvn/wrapper/maven-wrapper.jar
+
+# Env and logs
+.env
+.env.*
+*.log*
+
+# Node and coverage (generic)
+node_modules/
+coverage/
+
+# Docker meta
+Dockerfile*
+.dockerignore

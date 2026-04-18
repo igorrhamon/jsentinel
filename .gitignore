@@ -1,0 +1,32 @@
+# Java / Maven
+.target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Build outputs
+build/
+out/
+
+# Quarkus
+.quarkus/
+
+# Environment files
+.env
+.env.*
+
+# IDE / Editor
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp files
+*.tmp
+*.swp
