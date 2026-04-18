@@ -1,0 +1,29 @@
+apiVersion: sentinel.io/v1
+kind: SentinelPolicy
+metadata:
+  id: example-checkout-policy
+  version: "1.0.0"
+  createdAt: "2026-04-18T00:00:00Z"
+
+services:
+  - name: checkout-api
+    aggregation:
+      strategy: worst-case
+    slis:
+      - id: request-error-rate
+        type: error_rate
+        evaluationMethod: ratio
+        metricSource:
+          sourceId: prometheus-local
+          query: 'sum(rate(checkout_requests_errors_total{job="checkout"}[5m])) / sum(rate(checkout_requests_total{job="checkout"}[5m]))'
+          expectedUnit: ratio
+          expectedResolutionSeconds: 60
+        slo:
+          targetValue: 0.01
+          severity: critical
+          window:
+            type: rolling
+            size: 30m
+            alignment: policy_aligned
+            maxAllowedLateness: 2m
+            minCoverage: 0.90
