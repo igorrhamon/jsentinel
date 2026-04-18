@@ -27,3 +27,21 @@ services:
             alignment: policy_aligned
             maxAllowedLateness: 2m
             minCoverage: 0.90
+      - id: request-error-rate
+        type: error_rate
+        evaluationMethod: ratio
+        metricSource:
+          sourceId: prometheus-local
+          query: 'sum(rate(checkout_requests_errors_total[5m])) / sum(rate(checkout_requests_total[5m]))'
+          expectedUnit: ratio
+          expectedResolutionSeconds: 60
+        slo:
+          targetValue: 0.02
+          comparison: less_than_or_equal
+          severity: critical
+          window:
+            type: rolling
+            size: 30m
+            alignment: policy_aligned
+            maxAllowedLateness: 2m
+            minCoverage: 0.90

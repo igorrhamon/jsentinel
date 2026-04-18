@@ -20,6 +20,7 @@ services:
           expectedResolutionSeconds: 60
         slo:
           targetValue: 0.01
+          comparison: less_than_or_equal
           severity: critical
           window:
             type: rolling
