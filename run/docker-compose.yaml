@@ -8,6 +8,7 @@ services:
     container_name: sentinel-example-app
     ports:
       - "8000:8000"
+      - "8001:8080"   # endpoint /checkout para geração de tráfego de teste
     restart: unless-stopped
 
   prometheus:
