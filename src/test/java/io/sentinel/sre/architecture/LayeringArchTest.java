@@ -30,4 +30,10 @@ class LayeringArchTest {
             noClasses().that().resideInAPackage("..domain.violation..")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
+
+    @ArchTest
+    static final ArchRule anomaly_domain_isolated_from_outer_layers =
+            noClasses().that().resideInAPackage("..domain.anomaly..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
 }
