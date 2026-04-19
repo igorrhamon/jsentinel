@@ -28,3 +28,15 @@ services:
             alignment: policy_aligned
             maxAllowedLateness: 2m
             minCoverage: 0.90
+        alertRules:
+          - channel: webhook-default
+            severity: critical
+            dedupKeyFields: [POLICY_ID, POLICY_VERSION]
+            suppressionWindowSeconds: 1800
+            rateLimit:
+              maxDispatches: 3
+              perWindowSeconds: 3600
+            errorBudgetThresholds:
+              info: 50
+              warning: 75
+              critical: 100
