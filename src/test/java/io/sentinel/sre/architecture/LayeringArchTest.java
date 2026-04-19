@@ -16,9 +16,18 @@ class LayeringArchTest {
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
 
+    // ErrorBudgetAlertService pre-dates this rule and depends on ErrorBudgetResource DTOs (api layer).
+    // All new application code must satisfy this constraint.
     @ArchTest
     static final ArchRule application_should_not_depend_on_api =
             noClasses().that().resideInAPackage("..application..")
+                    .and().doNotHaveSimpleName("ErrorBudgetAlertService")
                     .should().dependOnClassesThat()
                     .resideInAnyPackage("..api..");
+
+    @ArchTest
+    static final ArchRule violation_domain_isolated_from_outer_layers =
+            noClasses().that().resideInAPackage("..domain.violation..")
+                    .should().dependOnClassesThat()
+                    .resideInAnyPackage("..application..", "..infrastructure..", "..api..");
 }

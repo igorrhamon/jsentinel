@@ -5,6 +5,7 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.sentinel.sre.domain.evaluation.EvaluationStatus;
+import io.sentinel.sre.domain.violation.ViolationEvidence;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -157,6 +158,30 @@ public class SentinelMetrics {
             return value;
         });
         gaugeValue.set(active ? 1 : 0);
+    }
+
+    public Timer.Sample startViolationSample() {
+        return Timer.start(meterRegistry);
+    }
+
+    public void stopViolationSample(Timer.Sample sample, String policyId) {
+        sample.stop(Timer.builder("slo_violation_analysis_duration_seconds")
+                .tag("policy_id", valueOrUnknown(policyId))
+                .register(meterRegistry));
+    }
+
+    public void recordViolation(ViolationEvidence evidence) {
+        if (evidence.evidenceType() == null) {
+            return;
+        }
+        Counter.builder("slo_violations_total")
+                .tag("policy_id", valueOrUnknown(evidence.policyId()))
+                .tag("service_id", valueOrUnknown(evidence.serviceId()))
+                .tag("sli_id", valueOrUnknown(evidence.sliId()))
+                .tag("severity", evidence.severity() != null ? evidence.severity().name().toLowerCase() : "unknown")
+                .tag("evidence_type", evidence.evidenceType().name().toLowerCase())
+                .register(meterRegistry)
+                .increment();
     }
 
     private String valueOrUnknown(String value) {
