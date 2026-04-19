@@ -4,6 +4,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import io.sentinel.sre.domain.anomaly.AnomalyEvidence;
 import io.sentinel.sre.domain.evaluation.EvaluationStatus;
 import io.sentinel.sre.domain.violation.ViolationEvidence;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -25,9 +26,18 @@ public class SentinelMetrics {
     @Inject
     public SentinelMetrics(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
-        // ensure snapshot counter metric is registered at startup with an 'unknown' source tag
+        // ensure metrics are visible at /q/metrics even before any data is recorded
         Counter.builder("sentinel_metric_snapshot_count")
                 .tag("source_id", "unknown")
+                .register(meterRegistry);
+        Timer.builder("anomaly_detection_duration_seconds")
+                .tag("rule_id", "unknown")
+                .register(meterRegistry);
+        Counter.builder("anomalies_detected_total")
+                .tag("rule_id", "unknown")
+                .tag("metric_name", "unknown")
+                .tag("anomaly_type", "none")
+                .tag("severity", "none")
                 .register(meterRegistry);
     }
 
@@ -180,6 +190,29 @@ public class SentinelMetrics {
                 .tag("sli_id", valueOrUnknown(evidence.sliId()))
                 .tag("severity", evidence.severity() != null ? evidence.severity().name().toLowerCase() : "unknown")
                 .tag("evidence_type", evidence.evidenceType().name().toLowerCase())
+                .register(meterRegistry)
+                .increment();
+    }
+
+    public Timer.Sample startAnomalySample() {
+        return Timer.start(meterRegistry);
+    }
+
+    public void stopAnomalySample(Timer.Sample sample, String ruleId) {
+        sample.stop(Timer.builder("anomaly_detection_duration_seconds")
+                .tag("rule_id", valueOrUnknown(ruleId))
+                .register(meterRegistry));
+    }
+
+    public void recordAnomaly(AnomalyEvidence evidence) {
+        if (evidence.anomalyType() == null) {
+            return;
+        }
+        Counter.builder("anomalies_detected_total")
+                .tag("rule_id", valueOrUnknown(evidence.detectionRuleId()))
+                .tag("metric_name", valueOrUnknown(evidence.metricName()))
+                .tag("anomaly_type", evidence.anomalyType().name().toLowerCase())
+                .tag("severity", evidence.severity() != null ? evidence.severity().name().toLowerCase() : "unknown")
                 .register(meterRegistry)
                 .increment();
     }
