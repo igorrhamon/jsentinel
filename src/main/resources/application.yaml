@@ -10,6 +10,13 @@ sentinel:
 quarkus:
   scheduler:
     enabled: true
+  otel:
+    enabled: true
+    exporter:
+      otlp:
+        endpoint: http://localhost:4317
+        protocol: grpc
+        timeout: 10s
   micrometer:
     export:
       prometheus:
@@ -21,3 +28,7 @@ quarkus:
   swagger-ui:
     always-include: true
     path: /q/swagger-ui
+  datasource:
+    db-kind: sqlite
+    jdbc:
+      url: jdbc:sqlite:./data/sentinel.db

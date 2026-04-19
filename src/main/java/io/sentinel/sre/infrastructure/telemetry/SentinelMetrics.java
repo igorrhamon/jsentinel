@@ -1,6 +1,7 @@
 package io.sentinel.sre.infrastructure.telemetry;
 
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import io.sentinel.sre.domain.evaluation.EvaluationStatus;
@@ -10,16 +11,23 @@ import jakarta.inject.Inject;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 @ApplicationScoped
 public class SentinelMetrics {
 
     private final MeterRegistry meterRegistry;
     private final Map<String, AtomicInteger> policyActiveGauges = new ConcurrentHashMap<>();
+    private final Map<String, AtomicReference<Double>> sliBudgetRefs = new ConcurrentHashMap<>();
+    private final Map<String, AtomicReference<Double>> serviceBudgetRefs = new ConcurrentHashMap<>();
 
     @Inject
     public SentinelMetrics(MeterRegistry meterRegistry) {
         this.meterRegistry = meterRegistry;
+        // ensure snapshot counter metric is registered at startup with an 'unknown' source tag
+        Counter.builder("sentinel_metric_snapshot_count")
+                .tag("source_id", "unknown")
+                .register(meterRegistry);
     }
 
     public Timer.Sample startEvaluationSample() {
@@ -97,6 +105,45 @@ public class SentinelMetrics {
                 .tag("policy_id", valueOrUnknown(policyId))
                 .register(meterRegistry)
                 .increment();
+    }
+
+    public void incrementMetricSnapshotCount(String sourceId) {
+        Counter.builder("sentinel_metric_snapshot_count")
+                .tag("source_id", valueOrUnknown(sourceId))
+                .register(meterRegistry)
+                .increment();
+    }
+
+    public void setSliErrorBudgetPercent(String policyId, String serviceName, String sliId, Double percent) {
+        String key = valueOrUnknown(policyId) + "|" + valueOrUnknown(serviceName) + "|" + valueOrUnknown(sliId);
+        AtomicReference<Double> ref = sliBudgetRefs.computeIfAbsent(key, k -> {
+            AtomicReference<Double> r = new AtomicReference<>(Double.NaN);
+            Gauge.builder("sentinel_error_budget_percent", r, v -> {
+                Double d = v.get();
+                return d == null || d.isNaN() ? Double.NaN : d;
+            })
+                    .tag("policy_id", valueOrUnknown(policyId))
+                    .tag("service_name", valueOrUnknown(serviceName))
+                    .tag("sli_id", valueOrUnknown(sliId))
+                    .register(meterRegistry);
+            return r;
+        });
+        ref.set(percent == null ? Double.NaN : percent);
+    }
+
+    public void setServiceErrorBudgetPercent(String serviceName, Double percent) {
+        String key = valueOrUnknown(serviceName);
+        AtomicReference<Double> ref = serviceBudgetRefs.computeIfAbsent(key, k -> {
+            AtomicReference<Double> r = new AtomicReference<>(Double.NaN);
+            Gauge.builder("sentinel_error_budget_service_percent", r, v -> {
+                Double d = v.get();
+                return d == null || d.isNaN() ? Double.NaN : d;
+            })
+                    .tag("service_name", valueOrUnknown(serviceName))
+                    .register(meterRegistry);
+            return r;
+        });
+        ref.set(percent == null ? Double.NaN : percent);
     }
 
     public void setPolicyActive(String policyId, String version, boolean active) {

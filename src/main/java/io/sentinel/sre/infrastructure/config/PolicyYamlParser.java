@@ -214,12 +214,26 @@ public class PolicyYamlParser {
             );
         }
 
+        // optional error-budget thresholds (percent used)
+        JsonNode thresholdsNode = node(ruleNode, "errorBudgetThresholds");
+        Double infoThreshold = null;
+        Double warningThreshold = null;
+        Double criticalThreshold = null;
+        if (thresholdsNode != null) {
+            infoThreshold = doubleOrNull(thresholdsNode, "info");
+            warningThreshold = doubleOrNull(thresholdsNode, "warning");
+            criticalThreshold = doubleOrNull(thresholdsNode, "critical");
+        }
+
         return new AlertRule(
-                text(ruleNode, "channel", null),
-                enumValue(text(ruleNode, "severity", "critical"), AlertSeverity.class, AlertSeverity.CRITICAL),
-                List.copyOf(dedupFields),
-                longValue(ruleNode, "suppressionWindowSeconds", 1800),
-                rateLimit
+            text(ruleNode, "channel", null),
+            enumValue(text(ruleNode, "severity", "critical"), AlertSeverity.class, AlertSeverity.CRITICAL),
+            List.copyOf(dedupFields),
+            longValue(ruleNode, "suppressionWindowSeconds", 1800),
+            rateLimit,
+            infoThreshold,
+            warningThreshold,
+            criticalThreshold
         );
     }
 

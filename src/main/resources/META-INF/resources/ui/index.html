@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sentinel SRE — Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="container">
+    <header class="header">
+      <div>
+        <h1>Sentinel SRE</h1>
+        <p class="subtitle">Visualização de SLIs / SLOs</p>
+      </div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="health">Health</button>
+        <button class="tab" data-tab="budget">Error Budget</button>
+      </nav>
+      <div class="controls">
+        <button id="refreshBtn">Atualizar</button>
+        <label class="auto"><input type="checkbox" id="autoRefresh" checked> Auto (15s)</label>
+      </div>
+    </header>
+
+    <main>
+      <div id="tab-health" class="tab-panel">
+        <section class="card">
+          <h2>Estado Global</h2>
+          <div id="globalStatus" class="status unknown">—</div>
+        </section>
+
+        <section class="card">
+          <h2>Serviços</h2>
+          <div id="servicesList" class="services">Carregando...</div>
+        </section>
+
+        <section class="card">
+          <h2>Links Úteis</h2>
+          <p><a href="/q/metrics" target="_blank">/q/metrics</a> · <a href="/api/v1/policies" target="_blank">/api/v1/policies</a></p>
+        </section>
+      </div>
+
+      <div id="tab-budget" class="tab-panel hidden">
+        <div id="budgetContent">Carregando...</div>
+      </div>
+    </main>
+
+    <footer class="footer">Sentinel SRE — painel interno</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

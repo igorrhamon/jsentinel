@@ -15,6 +15,17 @@ public record AlertRule(
         @NotNull AlertSeverity severity,
         @NotEmpty List<DedupKeyField> dedupKeyFields,
         @Min(1) long suppressionWindowSeconds,
-        @Valid RateLimit rateLimit
+        @Valid RateLimit rateLimit,
+        // Optional error-budget thresholds (percent used) to trigger severities
+        Double infoThresholdPercent,
+        Double warningThresholdPercent,
+        Double criticalThresholdPercent
 ) {
+        public AlertRule(String channel,
+                                         AlertSeverity severity,
+                                         List<DedupKeyField> dedupKeyFields,
+                                         long suppressionWindowSeconds,
+                                         RateLimit rateLimit) {
+                this(channel, severity, dedupKeyFields, suppressionWindowSeconds, rateLimit, null, null, null);
+        }
 }

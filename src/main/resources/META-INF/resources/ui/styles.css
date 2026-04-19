@@ -1,0 +1,74 @@
+:root{
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --accent: #0b5fff;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --muted: #6b7280;
+  --radius: 10px;
+  --gap: 16px;
+  --max-width: 1100px;
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font);margin:0;background:var(--bg);color:#0b1220}
+.container{max-width:var(--max-width);margin:20px auto;padding:16px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.header h1{margin:0;font-size:20px}
+.subtitle{margin:0;color:var(--muted);font-size:13px}
+.controls{display:flex;gap:8px;align-items:center}
+.card{background:var(--surface);border-radius:var(--radius);padding:12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(11,17,32,0.04)}
+.status{font-weight:700;padding:8px;border-radius:6px;display:inline-block}
+.status.healthy{background:rgba(22,163,74,0.12);color:var(--success)}
+.status.degraded{background:rgba(245,158,11,0.10);color:#b45309}
+.status.unknown{background:rgba(107,114,128,0.06);color:var(--muted)}
+.services .service{margin-bottom:12px}
+.service h3{margin:0 0 8px 0;display:flex;align-items:center;gap:12px}
+.badge{font-size:12px;padding:4px 8px;border-radius:6px}
+.badge.healthy{background:rgba(22,163,74,0.12);color:var(--success)}
+.badge.degraded{background:rgba(245,158,11,0.10);color:#b45309}
+.badge.unknown{background:rgba(107,114,128,0.06);color:var(--muted)}
+.sli-table{width:100%;border-collapse:collapse;font-size:13px}
+.sli-table th{text-align:left;padding:6px 8px;color:var(--muted);font-weight:600}
+.sli-table td{padding:8px;border-top:1px solid #f1f5f9}
+.cell-status.healthy{color:var(--success);font-weight:700}
+.cell-status.degraded{color:#b45309;font-weight:700}
+.cell-status.unknown{color:var(--muted)}
+.budget-cell{width:220px}
+.budget-bar{width:100%;background:#eef2ff;border-radius:8px;height:12px;overflow:hidden}
+.budget-bar-inner{height:100%;width:0%;background:var(--accent);transition:width 400ms ease}
+.budget-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px;color:var(--muted)}
+.agg-summary{margin-left:12px;font-size:13px;color:var(--muted);display:inline-block}
+.agg-summary strong{color:var(--accent);margin-left:6px}
+.timeline-row td{padding:12px;background:#fff}
+.timeline-canvas{width:100%;height:120px;display:block}
+.threshold-legend{font-size:12px;color:var(--muted);margin-left:8px}
+.timeline-btn{margin-left:8px;font-size:12px;padding:6px 8px;cursor:pointer;border-radius:6px;border:1px solid #e6edf3;background:#f8fafc}
+.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:8px}
+
+/* Tabs */
+.tabs{display:flex;gap:4px}
+.tab{padding:6px 14px;border-radius:6px;border:none;cursor:pointer;background:transparent;font-weight:500;color:var(--muted);font-size:14px}
+.tab.active{background:var(--accent);color:#fff}
+.tab:hover:not(.active){background:#f1f5f9}
+.tab-panel.hidden{display:none}
+
+/* Error Budget page */
+.budget-service-card{background:var(--surface);border-radius:var(--radius);padding:14px;margin-bottom:16px;box-shadow:0 1px 4px rgba(11,17,32,0.04)}
+.budget-service-header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.budget-service-title{margin:0;font-size:16px;font-weight:700}
+.budget-agg-bar{flex:1;max-width:200px;background:#eef2ff;border-radius:8px;height:10px;overflow:hidden}
+.budget-agg-bar-inner{height:100%;width:0%;background:var(--accent);transition:width 400ms ease}
+.budget-agg-label{font-size:13px;color:var(--muted)}
+.budget-sli-row{border-top:1px solid #f1f5f9;padding:10px 0}
+.budget-sli-name{font-size:13px;font-weight:600;margin-bottom:4px;color:#0b1220}
+.budget-sli-meta{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.budget-sli-bar{flex:1;max-width:260px;background:#eef2ff;border-radius:8px;height:10px;overflow:hidden}
+.budget-sli-bar-inner{height:100%;width:0%;background:var(--accent);transition:width 400ms ease}
+.budget-sli-label{font-size:12px;color:var(--muted)}
+.budget-chart-canvas{width:100%;height:140px;display:block;margin-top:4px}
+
+@media (max-width:600px){
+  .header{flex-direction:column;align-items:flex-start;gap:8px}
+  .controls{width:100%;justify-content:space-between}
+}
